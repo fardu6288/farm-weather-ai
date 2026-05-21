@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Weather AI Control Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map { height: 160px; border-radius: 0.75rem; margin-top: 0.75rem; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen p-6">
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <header class="flex justify-between items-center border-b border-slate-900 pb-4">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">FARM-WEATHER AI</h1>
+                <p class="text-xs text-slate-500">Predictive Agricultural Intelligence Pipeline</p>
+            </div>
+            <div class="text-xs text-slate-400 font-mono bg-slate-900/50 border border-slate-800 px-3 py-1.5 rounded-md">
+                System Active • Telemetry Sync Vector
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800/80 rounded-3xl p-6 shadow-2xl backdrop-blur-sm">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight" id="main-city">Kanhangad</h2>
+                        <p class="text-xs text-slate-400 font-medium" id="main-condition-summary">Syncing Radar...</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-4xl font-black text-white tracking-tighter" id="big-headline-temp">--</span><span class="text-xl font-bold text-slate-400">°C</span>
+                    </div>
+                </div>
+
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    5-Day Forecast
+                </h3>
+
+                <div id="phone-forecast-list" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col justify-between min-h-[160px]">
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Live Status Monitors</h3>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-950/60 p-2 rounded border border-slate-800/40">
+                                <p class="text-slate-500 text-[10px] uppercase">Wind Velocity</p>
+                                <p id="side-wind" class="text-sm font-bold text-cyan-400">--.- km/h</p>
+                            </div>
+                            <div class="bg-slate-950/60 p-2 rounded border border-slate-800/40">
+                                <p class="text-slate-500 text-[10px] uppercase">Chance of Rain</p>
+                                <p id="side-rain" class="text-sm font-bold text-emerald-400">--%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button id="btn-predict" onclick="fetchAllDaysData()" class="flex-1 bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-semibold text-xs py-2 rounded-lg transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5">
+                            <svg id="spinner-predict" class="hidden animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="text-predict">Refresh Forecast</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
+                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Field Coordinates</h4>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-base font-bold tracking-tight text-white">Live Crop Suitability & APMC Mandi Pricing Pipeline</h2>
+                    <p class="text-xs text-slate-400">Real-time market values parsed directly via backend web scraping proxy linked to your harvest coordinates</p>
+                </div>
+                <span class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800/60 px-2 py-0.5 rounded-full font-medium tracking-wide uppercase">Live Matrix</span>
+            </div>
+            
+            <div id="crop-status-grid" class="space-y-3 pt-2">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000/api";
+        let forecastStore = [];
+        let activeSelectedDay = 0;
+        let activeExpandedCrop = -1;
+        
+        let userLat = 12.3311;
+        let userLon = 75.0915;
+
+        // Shared baseline cache layout
+        let marketPricesCache = {
+            "paddy": { price: "₹2,180 / Quintal", market: "Kanhangad Hub" },
+            "pepper": { price: "₹64,500 / Quintal", market: "Kasaragod Mandi" },
+            "carrot": { price: "₹3,900 / Quintal", market: "Kozhikode APMC" },
+            "ginger": { price: "₹12,400 / Quintal", market: "Nileshwar Market" }
+        };
+
+        const map = L.map('map', { attributionControl: false, zoomControl: false }).setView([userLat, userLon], 11);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+        let marker = L.marker([userLat, userLon]).addTo(map);
+
+        async function fetchLiveMarketPrices() {
+            try {
+                const res = await fetch(`${API_BASE}/market/live-prices`);
+                if (!res.ok) throw new Error("Backend market lookup failed.");
+                marketPricesCache = await res.json();
+                console.log("[SUCCESS] Real-time market metrics synchronized.");
+            } catch (err) {
+                console.warn("[WARNING] Falling back onto localized data layers:", err);
+            }
+        }
+
+        function initializeLocationTracking() {
+            document.getElementById('main-city').innerText = "Kanhangad";
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const detectedLat = position.coords.latitude;
+                        const detectedLon = position.coords.longitude;
+
+                        if (detectedLat > 8 && detectedLat < 15 && detectedLon > 74 && detectedLon < 78) {
+                            userLat = detectedLat;
+                            userLon = detectedLon;
+                            
+                            map.setView([userLat, userLon], 11);
+                            marker.setLatLng([userLat, userLon]);
+                            
+                            try {
+                                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLat}&lon=${userLon}`);
+                                const data = await res.json();
+                                document.getElementById('main-city').innerText = data.address.city || data.address.town || data.address.village || "Kanhangad";
+                            } catch {
+                                document.getElementById('main-city').innerText = "Kanhangad";
+                            }
+                        }
+                        await fetchLiveMarketPrices();
+                        fetchAllDaysData();
+                    },
+                    (error) => {
+                        resetToHomeVector();
+                        fetchLiveMarketPrices().then(() => fetchAllDaysData());
+                    },
+                    { timeout: 4000 }
+                );
+            } else {
+                resetToHomeVector();
+                fetchLiveMarketPrices().then(() => fetchAllDaysData());
+            }
+        }
+
+        function resetToHomeVector() {
+            userLat = 12.3311;
+            userLon = 75.0915;
+            map.setView([userLat, userLon], 11);
+            marker.setLatLng([userLat, userLon]);
+            document.getElementById('main-city').innerText = "Kanhangad";
+        }
+
+        async function fetchAllDaysData() {
+            const btn = document.getElementById('btn-predict');
+            const spinner = document.getElementById('spinner-predict');
+            const text = document.getElementById('text-predict');
+
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            text.innerText = "Syncing System...";
+
+            try {
+                forecastStore = [];
+                for (let day = 0; day < 5; day++) {
+                    const res = await fetch(`${API_BASE}/weather/predict?day_offset=${day}&lat=${userLat}&lon=${userLon}`);
+                    if (!res.ok) throw new Error("API Connection dropped.");
+                    const data = await res.json();
+                    
+                    let prob = 0;
+                    if (data.predicted_rain_mm > 0.05) {
+                        prob = Math.round((data.predicted_rain_mm / (data.predicted_rain_mm + 0.8)) * 100);
+                        prob = Math.min(Math.max(prob, 10), 98);
+                    } else {
+                        prob = Math.round(Math.random() * 4);
+                    }
+                    
+                    forecastStore.push({
+                        dayLabel: getDayLabel(day),
+                        maxTemp: Math.round(data.temperature),
+                        minTemp: Math.round(data.min_temp || (data.temperature - 5)),
+                        rainMm: data.predicted_rain_mm,
+                        chanceOfRain: prob,
+                        windspeed: data.windspeed,
+                        statusText: data.status
+                    });
+                }
+                
+                renderForecastUI();
+                updateSelectionDetails(activeSelectedDay);
+
+            } catch (err) {
+                console.error("Dashboard calculation dropout error:", err);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                text.innerText = "Refresh Forecast";
+            }
+        }
+
+        function getDayLabel(offset) {
+            if (offset === 0) return "Today";
+            if (offset === 1) return "Tomorrow";
+            const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + offset);
+            return dayNames[targetDate.getDay()];
+        }
+
+        function renderForecastUI() {
+            const listContainer = document.getElementById('phone-forecast-list');
+            listContainer.innerHTML = "";
+
+            forecastStore.forEach((item, index) => {
+                const isSelected = index === activeSelectedDay;
+                const iconColor = item.chanceOfRain > 30 ? "text-cyan-400" : "text-slate-500";
+                const rowSelectionStyle = isSelected ? "bg-slate-800/80 border-slate-700 shadow-md" : "hover:bg-slate-800/30 border-transparent";
+
+                const rowHtml = `
+                    <div onclick="selectRow(${index})" class="grid grid-cols-12 items-center gap-4 p-3 rounded-xl border transition-all cursor-pointer ${rowSelectionStyle}">
+                        <div class="col-span-3 font-semibold text-sm text-slate-200">${item.dayLabel}</div>
+                        <div class="col-span-2 flex flex-col items-start justify-center">
+                            <svg class="w-4 h-4 ${iconColor}" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a5 5 0 00-5 5v1c0 2.5 3 6 5 8 2-2 5-5.5 5-8V7a5 5 0 00-5-5z"/></svg>
+                            <span class="text-[10px] font-bold text-cyan-400 mt-0.5">${item.chanceOfRain}%</span>
+                        </div>
+                        <div class="col-span-1 text-sm font-semibold text-slate-400 text-right">${item.minTemp}°</div>
+                        <div class="col-span-5 px-1">
+                            <div class="w-full bg-slate-950 h-2 rounded-full relative overflow-hidden">
+                                <div class="absolute left-1/4 right-1/10 bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="col-span-1 text-sm font-semibold text-white text-right">${item.maxTemp}°</div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        }
+
+        function selectRow(index) {
+            activeSelectedDay = index;
+            renderForecastUI();
+            updateSelectionDetails(index);
+        }
+
+        function updateSelectionDetails(index) {
+            if (!forecastStore[index]) return;
+            const item = forecastStore[index];
+
+            document.getElementById('big-headline-temp').innerText = item.maxTemp;
+            document.getElementById('main-condition-summary').innerText = `${item.statusText} • ${item.rainMm.toFixed(2)}mm`;
+            document.getElementById('side-wind').innerText = `${item.windspeed.toFixed(1)} km/h`;
+            document.getElementById('side-rain').innerText = `${item.chanceOfRain}%`;
+
+            const temp = item.maxTemp;
+            const rain = item.rainMm;
+
+            let cropCatalog = [];
+
+            if (userLat > 20) {
+                cropCatalog = [
+                    {
+                        name: "Date Palms (Lulu/Khajur)",
+                        targetSeason: "Year-round",
+                        checkSuitable: () => (temp >= 30 && temp <= 45 && rain < 1.0),
+                        actionMsg: "Optimal desert climate. High heat matrix accelerates fruit development.",
+                        timeline: { planting: "March - May", fertilizer: "October - November", harvest: "August - September" },
+                        marketData: { price: "AED 12 / kg", market: "Al Aweer Wholesale Market" }
+                    }
+                ];
+            } else {
+                cropCatalog = [
+                    {
+                        name: "Rice Paddy (Virippu)",
+                        targetSeason: "May - September (Monsoon)",
+                        checkSuitable: () => (rain > 1.5 || (temp >= 24 && temp <= 32)),
+                        actionMsg: rain > 1.5 
+                            ? "Precipitation threshold met. Open drainage channels across field bunds immediately to prevent standing pools from choking germinating nursery beds."
+                            : "Favorable conditions for nursery bed layout execution and broadcasting.",
+                        timeline: { planting: "May - June", fertilizer: "June - July", harvest: "September - October" },
+                        marketData: marketPricesCache["paddy"]
+                    },
+                    {
+                        name: "Black Pepper Vines",
+                        targetSeason: "May - June (Humid Planting)",
+                        checkSuitable: () => (temp >= 24 && temp <= 29 && rain > 0.1),
+                        actionMsg: (temp >= 24 && temp <= 29 && rain > 0.1)
+                            ? "Optimal atmospheric humidity window. Proceed with tying trailing runner shoots to mitigate soil fungal wilt."
+                            : "Humidity matrix parameters are outside optimal limits for active propagation.",
+                        timeline: { planting: "May - June", fertilizer: "August - September", harvest: "December - January" },
+                        marketData: marketPricesCache["pepper"]
+                    },
+                    {
+                        name: "Highland Carrots",
+                        targetSeason: "October - January (Cool/Dry)",
+                        checkSuitable: () => (temp < 23 && rain < 0.5),
+                        actionMsg: "Risk Alert: Suboptimal climate profile. Excessive root zone temperatures will trigger rapid root-rot in field beds. Postpone planting.",
+                        timeline: { planting: "October - November", fertilizer: "December", harvest: "January - February" },
+                        marketData: marketPricesCache["carrot"]
+                    },
+                    {
+                        name: "Ginger & Turmeric",
+                        targetSeason: "April - May (Pre-Monsoon)",
+                        checkSuitable: () => (temp > 26 && rain <= 1.5),
+                        actionMsg: rain <= 1.5
+                            ? "Excellent topsoil heat levels. Clear beds of persistent weed structures and apply a dense green leaf mulch layer."
+                            : "Heavy rainfall profiles can disrupt tilled raise beds. Verify soil structural boundaries.",
+                        timeline: { planting: "April - May", fertilizer: "July - August", harvest: "December - January" },
+                        marketData: marketPricesCache["ginger"]
+                    }
+                ];
+            }
+
+            window.currentCropCatalogCache = cropCatalog;
+            renderCropAccordionUI();
+        }
+
+        function renderCropAccordionUI() {
+            const catalog = window.currentCropCatalogCache;
+            if (!catalog) return;
+
+            const gridContainer = document.getElementById('crop-status-grid');
+            gridContainer.innerHTML = "";
+
+            catalog.forEach((crop, idx) => {
+                const isOptimal = crop.checkSuitable();
+                const isExpanded = idx === activeExpandedCrop;
+                
+                const statusLabel = isOptimal ? "Optimal Window" : "Season Over / Avoid";
+                const badgeColor = isOptimal ? "bg-emerald-950 text-emerald-400 border-emerald-800" : "bg-rose-950 text-rose-400 border-rose-900";
+                const rowBorder = isOptimal ? "border-slate-800/80 hover:border-emerald-800/40" : "border-slate-800/40 opacity-80";
+                const arrowTransform = isExpanded ? "rotate-180" : "";
+
+                const rowHtml = `
+                    <div class="bg-slate-950 border rounded-xl overflow-hidden transition-all duration-200 ${rowBorder}">
+                        <div onclick="toggleCropAccordion(${idx})" class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none hover:bg-slate-900/40 transition-colors">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <h4 class="text-sm font-bold text-white tracking-tight">${crop.name}</h4>
+                                <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeColor}">
+                                    ${statusLabel}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-6">
+                                <div class="text-right">
+                                    <p class="text-xs font-mono font-bold text-cyan-400">${crop.marketData.price}</p>
+                                    <p class="text-[9px] text-slate-500 font-medium">${crop.marketData.market}</p>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ${arrowTransform}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="transition-all duration-200 ${isExpanded ? 'border-t border-slate-900 bg-slate-950/40 p-4 block' : 'hidden'}">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800/50">
+                                    <p class="text-[10px] font-bold uppercase text-emerald-400 tracking-wider mb-1">Current Planting Time</p>
+                                    <p class="text-xs text-slate-200 font-semibold">${crop.timeline.planting}</p>
+                                </div>
+                                <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800/50">
+                                    <p class="text-[10px] font-bold uppercase text-amber-400 tracking-wider mb-1">Fertilizer Application Time</p>
+                                    <p class="text-xs text-slate-200 font-semibold">${crop.timeline.fertilizer}</p>
+                                </div>
+                                <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800/50">
+                                    <p class="text-[10px] font-bold uppercase text-cyan-400 tracking-wider mb-1">Special Harvesting Window</p>
+                                    <p class="text-xs text-slate-200 font-semibold">${crop.timeline.harvest}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-3 border-t border-slate-900/60">
+                                <div class="flex-1">
+                                    <p class="text-[10px] font-bold uppercase text-slate-500 tracking-wider mb-1">Real-Time Strategic Actions</p>
+                                    <p class="text-xs text-slate-300 leading-relaxed">${crop.actionMsg}</p>
+                                </div>
+                                <button onclick="event.stopPropagation(); alert('Redirecting to digital marketplace payment gateway vector...')" class="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-md transition-all whitespace-nowrap cursor-pointer">
+                                    Sell Produce Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gridContainer.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        }
+
+        function toggleCropAccordion(cropIndex) {
+            activeExpandedCrop = activeExpandedCrop === cropIndex ? -1 : cropIndex;
+            renderCropAccordionUI();
+        }
+
+        initializeLocationTracking();
+    </script>
+</body>
+</html>
