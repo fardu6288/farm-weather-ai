@@ -14,7 +14,7 @@
 > A full-stack, real-time predictive agricultural intelligence dashboard designed to optimize crop suitability, forecast localized micro-weather, and track live APMC market commodities.
 
 <div align="center">
-  <img src="https://via.placeholder.com/900x450/0f172a/22d3ee?text=Take+a+screenshot+of+your+dashboard+and+drop+the+image+file+here" alt="Dashboard UI" width="100%">
+  <img src=<img src="./UI.png" alt="Dashboard UI" width="100%">
 </div>
 
 <br>
